@@ -1,0 +1,13 @@
+cond_id,lipid,ratio,solvent,solvent_pct,matched_control,lag_time_h,t_half_h,endpoint_RFU,auc,rel_endpoint_vs_ctrl,n_replicates
+GM3_10to1,GM3,10,isopropanol,1.0,CTRL+_1pct_iPrOH,,,,,,3
+GM3_50to1,GM3,50,isopropanol,5.0,CTRL+_5pct_iPrOH,,,,,,3
+DOPS_10to1,DOPS,10,ethanol,1.0,CTRL+_1pct_EtOH,,,,,,3
+DOPS_50to1,DOPS,50,ethanol,5.0,CTRL+_5pct_EtOH,,,,,,3
+POPG_10to1,POPG,10,ethanol,1.0,CTRL+_1pct_EtOH,,,,,,3
+POPG_50to1,POPG,50,ethanol,5.0,CTRL+_5pct_EtOH,,,,,,3
+Cardiolipin_10to1,Cardiolipin,10,ethanol,1.0,CTRL+_1pct_EtOH,,,,,,3
+Cardiolipin_50to1,Cardiolipin,50,ethanol,5.0,CTRL+_5pct_EtOH,,,,,,3
+GM1_10to1,GM1,10,isopropanol,1.0,CTRL+_1pct_iPrOH,,,,,,3
+GM1_50to1,GM1,50,isopropanol,5.0,CTRL+_5pct_iPrOH,,,,,,3
+Cholesterol_10to1,Cholesterol,10,ethanol,1.0,CTRL+_1pct_EtOH,,,,,,3
+Cholesterol_50to1,Cholesterol,50,ethanol,5.0,CTRL+_5pct_EtOH,,,,,,3

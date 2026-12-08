@@ -1,0 +1,67 @@
+well,cond_id,role,lipid,ratio,lipid_mM,solvent,solvent_pct,protein_uM,replicate,note
+A1,CTRL_buffer,control,,,,none,0,0,1,"buffer + ThT, no protein"
+B1,CTRL_buffer,control,,,,none,0,0,2,"buffer + ThT, no protein"
+C1,CTRL_buffer,control,,,,none,0,0,3,"buffer + ThT, no protein"
+D1,CTRL_protein_buffer,control,,,,none,0,100,1,alpha-syn alone (no solvent) = true positive control
+E1,CTRL_protein_buffer,control,,,,none,0,100,2,alpha-syn alone (no solvent) = true positive control
+F1,CTRL_protein_buffer,control,,,,none,0,100,3,alpha-syn alone (no solvent) = true positive control
+G1,CTRL+_1pct_EtOH,control,,10,,ethanol,1.0,100,1,alpha-syn + 1% ethanol (matched control)
+H1,CTRL+_1pct_EtOH,control,,10,,ethanol,1.0,100,2,alpha-syn + 1% ethanol (matched control)
+A2,CTRL+_1pct_EtOH,control,,10,,ethanol,1.0,100,3,alpha-syn + 1% ethanol (matched control)
+B2,CTRL-_1pct_EtOH,control,,10,,ethanol,1.0,0,1,1% ethanol (matched control)
+C2,CTRL-_1pct_EtOH,control,,10,,ethanol,1.0,0,2,1% ethanol (matched control)
+D2,CTRL-_1pct_EtOH,control,,10,,ethanol,1.0,0,3,1% ethanol (matched control)
+E2,CTRL+_5pct_EtOH,control,,50,,ethanol,5.0,100,1,alpha-syn + 5% ethanol (matched control)
+F2,CTRL+_5pct_EtOH,control,,50,,ethanol,5.0,100,2,alpha-syn + 5% ethanol (matched control)
+G2,CTRL+_5pct_EtOH,control,,50,,ethanol,5.0,100,3,alpha-syn + 5% ethanol (matched control)
+H2,CTRL-_5pct_EtOH,control,,50,,ethanol,5.0,0,1,5% ethanol (matched control)
+A3,CTRL-_5pct_EtOH,control,,50,,ethanol,5.0,0,2,5% ethanol (matched control)
+B3,CTRL-_5pct_EtOH,control,,50,,ethanol,5.0,0,3,5% ethanol (matched control)
+C3,CTRL+_1pct_iPrOH,control,,10,,isopropanol,1.0,100,1,alpha-syn + 1% isopropanol (matched control)
+D3,CTRL+_1pct_iPrOH,control,,10,,isopropanol,1.0,100,2,alpha-syn + 1% isopropanol (matched control)
+E3,CTRL+_1pct_iPrOH,control,,10,,isopropanol,1.0,100,3,alpha-syn + 1% isopropanol (matched control)
+F3,CTRL-_1pct_iPrOH,control,,10,,isopropanol,1.0,0,1,1% isopropanol (matched control)
+G3,CTRL-_1pct_iPrOH,control,,10,,isopropanol,1.0,0,2,1% isopropanol (matched control)
+H3,CTRL-_1pct_iPrOH,control,,10,,isopropanol,1.0,0,3,1% isopropanol (matched control)
+A4,CTRL+_5pct_iPrOH,control,,50,,isopropanol,5.0,100,1,alpha-syn + 5% isopropanol (matched control)
+B4,CTRL+_5pct_iPrOH,control,,50,,isopropanol,5.0,100,2,alpha-syn + 5% isopropanol (matched control)
+C4,CTRL+_5pct_iPrOH,control,,50,,isopropanol,5.0,100,3,alpha-syn + 5% isopropanol (matched control)
+D4,CTRL-_5pct_iPrOH,control,,50,,isopropanol,5.0,0,1,5% isopropanol (matched control)
+E4,CTRL-_5pct_iPrOH,control,,50,,isopropanol,5.0,0,2,5% isopropanol (matched control)
+F4,CTRL-_5pct_iPrOH,control,,50,,isopropanol,5.0,0,3,5% isopropanol (matched control)
+G4,GM3_10to1,anionic_test,GM3,10,1.0,isopropanol,1.0,100,1,match to CTRL+_1pct_iPrOH
+H4,GM3_10to1,anionic_test,GM3,10,1.0,isopropanol,1.0,100,2,match to CTRL+_1pct_iPrOH
+A5,GM3_10to1,anionic_test,GM3,10,1.0,isopropanol,1.0,100,3,match to CTRL+_1pct_iPrOH
+B5,GM3_50to1,anionic_test,GM3,50,5.0,isopropanol,5.0,100,1,match to CTRL+_5pct_iPrOH
+C5,GM3_50to1,anionic_test,GM3,50,5.0,isopropanol,5.0,100,2,match to CTRL+_5pct_iPrOH
+D5,GM3_50to1,anionic_test,GM3,50,5.0,isopropanol,5.0,100,3,match to CTRL+_5pct_iPrOH
+E5,DOPS_10to1,anionic_test,DOPS,10,1.0,ethanol,1.0,100,1,match to CTRL+_1pct_EtOH
+F5,DOPS_10to1,anionic_test,DOPS,10,1.0,ethanol,1.0,100,2,match to CTRL+_1pct_EtOH
+G5,DOPS_10to1,anionic_test,DOPS,10,1.0,ethanol,1.0,100,3,match to CTRL+_1pct_EtOH
+H5,DOPS_50to1,anionic_test,DOPS,50,5.0,ethanol,5.0,100,1,match to CTRL+_5pct_EtOH
+A6,DOPS_50to1,anionic_test,DOPS,50,5.0,ethanol,5.0,100,2,match to CTRL+_5pct_EtOH
+B6,DOPS_50to1,anionic_test,DOPS,50,5.0,ethanol,5.0,100,3,match to CTRL+_5pct_EtOH
+C6,POPG_10to1,anionic_test,POPG,10,1.0,ethanol,1.0,100,1,match to CTRL+_1pct_EtOH
+D6,POPG_10to1,anionic_test,POPG,10,1.0,ethanol,1.0,100,2,match to CTRL+_1pct_EtOH
+E6,POPG_10to1,anionic_test,POPG,10,1.0,ethanol,1.0,100,3,match to CTRL+_1pct_EtOH
+F6,POPG_50to1,anionic_test,POPG,50,5.0,ethanol,5.0,100,1,match to CTRL+_5pct_EtOH
+G6,POPG_50to1,anionic_test,POPG,50,5.0,ethanol,5.0,100,2,match to CTRL+_5pct_EtOH
+H6,POPG_50to1,anionic_test,POPG,50,5.0,ethanol,5.0,100,3,match to CTRL+_5pct_EtOH
+A7,Cardiolipin_10to1,anionic_test,Cardiolipin,10,1.0,ethanol,1.0,100,1,match to CTRL+_1pct_EtOH
+B7,Cardiolipin_10to1,anionic_test,Cardiolipin,10,1.0,ethanol,1.0,100,2,match to CTRL+_1pct_EtOH
+C7,Cardiolipin_10to1,anionic_test,Cardiolipin,10,1.0,ethanol,1.0,100,3,match to CTRL+_1pct_EtOH
+D7,Cardiolipin_50to1,anionic_test,Cardiolipin,50,5.0,ethanol,5.0,100,1,match to CTRL+_5pct_EtOH
+E7,Cardiolipin_50to1,anionic_test,Cardiolipin,50,5.0,ethanol,5.0,100,2,match to CTRL+_5pct_EtOH
+F7,Cardiolipin_50to1,anionic_test,Cardiolipin,50,5.0,ethanol,5.0,100,3,match to CTRL+_5pct_EtOH
+G7,GM1_10to1,reducer_anchor,GM1,10,1.0,isopropanol,1.0,100,1,match to CTRL+_1pct_iPrOH
+H7,GM1_10to1,reducer_anchor,GM1,10,1.0,isopropanol,1.0,100,2,match to CTRL+_1pct_iPrOH
+A8,GM1_10to1,reducer_anchor,GM1,10,1.0,isopropanol,1.0,100,3,match to CTRL+_1pct_iPrOH
+B8,GM1_50to1,reducer_anchor,GM1,50,5.0,isopropanol,5.0,100,1,match to CTRL+_5pct_iPrOH
+C8,GM1_50to1,reducer_anchor,GM1,50,5.0,isopropanol,5.0,100,2,match to CTRL+_5pct_iPrOH
+D8,GM1_50to1,reducer_anchor,GM1,50,5.0,isopropanol,5.0,100,3,match to CTRL+_5pct_iPrOH
+E8,Cholesterol_10to1,promoter_anchor,Cholesterol,10,1.0,ethanol,1.0,100,1,match to CTRL+_1pct_EtOH
+F8,Cholesterol_10to1,promoter_anchor,Cholesterol,10,1.0,ethanol,1.0,100,2,match to CTRL+_1pct_EtOH
+G8,Cholesterol_10to1,promoter_anchor,Cholesterol,10,1.0,ethanol,1.0,100,3,match to CTRL+_1pct_EtOH
+H8,Cholesterol_50to1,promoter_anchor,Cholesterol,50,5.0,ethanol,5.0,100,1,match to CTRL+_5pct_EtOH
+A9,Cholesterol_50to1,promoter_anchor,Cholesterol,50,5.0,ethanol,5.0,100,2,match to CTRL+_5pct_EtOH
+B9,Cholesterol_50to1,promoter_anchor,Cholesterol,50,5.0,ethanol,5.0,100,3,match to CTRL+_5pct_EtOH
