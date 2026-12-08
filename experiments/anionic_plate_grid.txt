@@ -1,0 +1,12 @@
+Anionic-branch plate - A53T a-syn 100 uM, pH 7.4 (Greiner 655090)
+22 conditions x 3 reps = 66 wells
+
+                     1                 2                 3                 4                 5                 6                 7                 8                 9                10                11                12
+A          ·_buffer.1    ·+_1pct_EtOH.3    ·-_5pct_EtOH.2   ·+_5pct_iPrOH.1       GM3_10to1.3      DOPS_50to1.2Cardiolipin_10to1.1       GM1_10to1.3Cholesterol_50to1.2                                                      
+B          ·_buffer.2    ·-_1pct_EtOH.1    ·-_5pct_EtOH.3   ·+_5pct_iPrOH.2       GM3_50to1.1      DOPS_50to1.3Cardiolipin_10to1.2       GM1_50to1.1Cholesterol_50to1.3                                                      
+C          ·_buffer.3    ·-_1pct_EtOH.2   ·+_1pct_iPrOH.1   ·+_5pct_iPrOH.3       GM3_50to1.2      POPG_10to1.1Cardiolipin_10to1.3       GM1_50to1.2                                                                        
+D  ·_protein_buffer.1    ·-_1pct_EtOH.3   ·+_1pct_iPrOH.2   ·-_5pct_iPrOH.1       GM3_50to1.3      POPG_10to1.2Cardiolipin_50to1.1       GM1_50to1.3                                                                        
+E  ·_protein_buffer.2    ·+_5pct_EtOH.1   ·+_1pct_iPrOH.3   ·-_5pct_iPrOH.2      DOPS_10to1.1      POPG_10to1.3Cardiolipin_50to1.2Cholesterol_10to1.1                                                                        
+F  ·_protein_buffer.3    ·+_5pct_EtOH.2   ·-_1pct_iPrOH.1   ·-_5pct_iPrOH.3      DOPS_10to1.2      POPG_50to1.1Cardiolipin_50to1.3Cholesterol_10to1.2                                                                        
+G      ·+_1pct_EtOH.1    ·+_5pct_EtOH.3   ·-_1pct_iPrOH.2       GM3_10to1.1      DOPS_10to1.3      POPG_50to1.2       GM1_10to1.1Cholesterol_10to1.3                                                                        
+H      ·+_1pct_EtOH.2    ·-_5pct_EtOH.1   ·-_1pct_iPrOH.3       GM3_10to1.2      DOPS_50to1.1      POPG_50to1.3       GM1_10to1.2Cholesterol_50to1.1                                                                        
