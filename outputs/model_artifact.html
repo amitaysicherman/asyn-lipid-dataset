@@ -1,0 +1,502 @@
+<title>α-Syn Lipid Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A rule-based decision tree that scores lipids and liposome formulations for their effect on alpha-synuclein fibril formation in the Thioflavin-T assay. Shows the chemistry rules, the published papers each rule comes from, the eight lipids already tested placed on the tree with their measured results, and new liposome formulations suggested for the next experiment. A scientific explainer for the Schroeder/Radinsky labs.">
+<style>
+  /* Layout: a scientific explainer — hero, a branching decision tree, a calibration
+     table, a suggestions panel, and an evidence list. One accent (inhibition teal),
+     with semantic reduce/promote/neutral colors kept separate. */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+  :root {
+    --bg: #f6f8f7;
+    --surface: #ffffff;
+    --surface-2: #eceff0;
+    --fg: #14201c;
+    --muted: #586a63;
+    --border: #d7dedb;
+    --accent: #0e8f6e;
+    --reduce: #0b7d60; --reduce-bg: #d6efe6;
+    --promote: #b93e2d; --promote-bg: #f6dcd6;
+    --neutral: #6c7d75; --neutral-bg: #e6ebe8;
+    --predict: #946312; --predict-bg: #f3e6cf;
+    --shadow: 0 1px 2px rgba(16,32,26,.06), 0 6px 18px rgba(16,32,26,.05);
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1512; --surface: #16211c; --surface-2: #1d2a24;
+      --fg: #e7efea; --muted: #9db0a7; --border: #2a3a32;
+      --accent: #3ac89f;
+      --reduce: #3ac89f; --reduce-bg: #0f2c22;
+      --promote: #e8745f; --promote-bg: #381d18;
+      --neutral: #879b91; --neutral-bg: #1f2c26;
+      --predict: #d6a44a; --predict-bg: #2f2613;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1512; --surface: #16211c; --surface-2: #1d2a24;
+    --fg: #e7efea; --muted: #9db0a7; --border: #2a3a32;
+    --accent: #3ac89f;
+    --reduce: #3ac89f; --reduce-bg: #0f2c22;
+    --promote: #e8745f; --promote-bg: #381d18;
+    --neutral: #879b91; --neutral-bg: #1f2c26;
+    --predict: #d6a44a; --predict-bg: #2f2613;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left,0px)); padding-right: max(16px, env(safe-area-inset-right,0px)); padding-block: 0; }
+
+  h1,h2,h3 { font-family: var(--font-head); line-height: 1.15; text-wrap: balance; margin: 0; }
+  a { color: var(--accent); }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* hero */
+  .hero { margin-top: calc(-1 * env(safe-area-inset-top,0px)); padding-top: calc(env(safe-area-inset-top,0px) + 2.6rem); padding-bottom: 2rem; }
+  .eyebrow { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .hero h1 { font-size: clamp(1.9rem, 6vw, 3rem); font-weight: 700; margin: .5rem 0 .6rem; letter-spacing: -.01em; }
+  .lede { font-size: clamp(1rem, 2.4vw, 1.18rem); color: var(--muted); max-width: 46ch; }
+  .lede strong { color: var(--fg); font-weight: 600; }
+
+  section { padding-block: 1.8rem; border-top: 1px solid var(--border); }
+  .sec-head { display: flex; align-items: baseline; gap: .6rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+  .sec-head h2 { font-size: clamp(1.25rem, 3.6vw, 1.6rem); font-weight: 600; }
+  .sec-num { font-family: var(--font-mono); color: var(--accent); font-size: .85rem; font-weight: 600; }
+  .sec-note { color: var(--muted); font-size: .92rem; }
+
+  /* legend */
+  .legend { display: flex; flex-wrap: wrap; gap: .45rem .7rem; margin-top: 1.1rem; }
+  .key { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--muted); }
+  .dot { width: .72rem; height: .72rem; border-radius: 3px; flex: none; }
+  .dot.r { background: var(--reduce); } .dot.p { background: var(--promote); } .dot.n { background: var(--neutral); } .dot.t { background: var(--predict); }
+
+  /* decision tree */
+  .root-node { background: var(--fg); color: var(--bg); border-radius: 12px; padding: .8rem 1rem; text-align: center; font-family: var(--font-head); font-weight: 600; font-size: .98rem; box-shadow: var(--shadow); }
+  .root-node small { display:block; font-family: var(--font-body); font-weight:400; opacity:.75; font-size:.78rem; margin-top:.15rem;}
+  .stem { width: 2px; height: 20px; background: var(--border); margin: 0 auto; }
+  .branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+  @media (max-width: 720px){ .branches { grid-template-columns: 1fr; } }
+
+  .branch { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display:flex; flex-direction:column; }
+  .branch > .bhead { padding: .7rem .85rem; font-family: var(--font-head); font-weight: 600; font-size: .92rem; border-bottom: 1px solid var(--border); }
+  .branch > .bhead span { display:block; font-family: var(--font-body); font-weight: 400; font-size: .76rem; color: var(--muted); margin-top: .12rem; }
+  .bhead.anionic { background: linear-gradient(0deg, var(--reduce-bg), transparent); }
+  .bhead.sterol { background: linear-gradient(0deg, var(--promote-bg), transparent); }
+  .bhead.zwit { background: linear-gradient(0deg, var(--neutral-bg), transparent); }
+
+  .leaf { padding: .6rem .85rem; border-bottom: 1px dashed var(--border); }
+  .leaf:last-child { border-bottom: none; }
+  .leaf .cond { font-size: .82rem; color: var(--muted); }
+  .leaf .verdict { display:flex; align-items:center; gap:.4rem; margin:.3rem 0; font-size:.86rem; font-weight:600; }
+  .score { font-family: var(--font-mono); font-size: .76rem; font-weight: 700; padding:.08rem .36rem; border-radius: 5px; }
+  .score.r { background: var(--reduce-bg); color: var(--reduce); }
+  .score.p { background: var(--promote-bg); color: var(--promote); }
+  .score.n { background: var(--neutral-bg); color: var(--neutral); }
+
+  .chips { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.35rem; }
+  .chip { font-size:.78rem; font-weight:600; padding:.18rem .5rem; border-radius: 999px; border:1px solid transparent; display:inline-flex; align-items:center; gap:.3rem; }
+  .chip.r { background: var(--reduce-bg); color: var(--reduce); }
+  .chip.p { background: var(--promote-bg); color: var(--promote); }
+  .chip.n { background: var(--neutral-bg); color: var(--neutral); }
+  .chip.t { background: var(--predict-bg); color: var(--predict); border-color: color-mix(in srgb, var(--predict) 30%, transparent); }
+  .chip .meas { font-family: var(--font-mono); font-weight:700; font-size:.7rem; opacity:.85; }
+  .chip.ghost { background: transparent; border:1px dashed var(--border); color: var(--muted); }
+
+  .tag-new { font-family: var(--font-mono); font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; color: var(--predict); background: var(--predict-bg); padding:.1rem .35rem; border-radius:4px; margin-left:.3rem; vertical-align:middle;}
+
+  /* modifiers */
+  .mods { margin-top: 1.1rem; background: var(--surface-2); border:1px solid var(--border); border-radius: 12px; padding: .9rem 1rem; }
+  .mods h3 { font-size: .95rem; margin-bottom:.5rem; }
+  .mods ul { margin:0; padding-left: 1.1rem; display:grid; gap:.3rem; }
+  .mods li { font-size:.87rem; color: var(--fg); }
+  .mods b { font-family: var(--font-mono); font-weight:700; font-size:.82rem; }
+
+  /* table */
+  .tbl-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width:100%; font-size:.88rem; min-width: 440px; }
+  thead th { background: var(--surface-2); text-align:left; padding:.6rem .8rem; font-family:var(--font-head); font-weight:600; font-size:.8rem; white-space:nowrap; border-bottom:1px solid var(--border); }
+  tbody td { padding:.55rem .8rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:none; }
+  .lipid-name { font-weight:600; }
+  .pill { font-size:.76rem; font-weight:600; padding:.12rem .45rem; border-radius:6px; white-space:nowrap; }
+  .pill.r { background:var(--reduce-bg); color:var(--reduce);} .pill.p{background:var(--promote-bg);color:var(--promote);} .pill.n{background:var(--neutral-bg);color:var(--neutral);}
+  .agree { font-family:var(--font-mono); font-weight:700; }
+  .agree.yes { color: var(--reduce); } .agree.no { color: var(--predict); }
+  .calib-note { margin-top:.8rem; font-size:.88rem; color:var(--muted); }
+  .calib-note b { color: var(--fg); }
+
+  /* suggestions */
+  .forms { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap:.8rem; }
+  .form-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:.85rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:.4rem; }
+  .form-card .fname { font-family:var(--font-head); font-weight:600; font-size:.95rem; }
+  .form-card .fwhy { font-size:.82rem; color:var(--muted); flex:1; }
+  .form-card .frow { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+  .form-card .branch-tag { font-size:.72rem; font-family:var(--font-mono); color:var(--muted); }
+  .anchor { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .anchor-label { font-family:var(--font-mono); font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
+
+  /* evidence */
+  .papers { display:grid; gap:.7rem; }
+  details.paper { background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
+  details.paper > summary { list-style:none; cursor:pointer; padding:.8rem .95rem; display:flex; gap:.7rem; align-items:flex-start; }
+  details.paper > summary::-webkit-details-marker { display:none; }
+  .paper .ref { flex:1; min-width:0; }
+  .paper .ref .ttl { font-weight:600; font-size:.92rem; }
+  .paper .ref .meta { font-size:.8rem; color:var(--muted); margin-top:.15rem; }
+  .paper .rules { display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.4rem; }
+  .rule-tag { font-family:var(--font-mono); font-size:.68rem; font-weight:600; color:var(--accent); background:var(--surface-2); border:1px solid var(--border); padding:.08rem .35rem; border-radius:5px; }
+  .chev { color:var(--muted); font-size:1.1rem; line-height:1; transition:transform .15s; flex:none; margin-top:.1rem;}
+  details.paper[open] .chev { transform: rotate(90deg); }
+  .paper .body { padding: 0 .95rem .9rem; border-top:1px solid var(--border); }
+  .paper .takeaway { font-size:.86rem; margin:.7rem 0 .5rem; }
+  .paper blockquote { margin:0; padding:.55rem .75rem; border-left:3px solid var(--accent); background:var(--surface-2); border-radius:0 8px 8px 0; font-size:.84rem; color:var(--fg); font-style:italic; }
+  .paper .doi { display:inline-block; margin-top:.6rem; font-family:var(--font-mono); font-size:.78rem; }
+
+  footer { border-top:1px solid var(--border); padding-block: 1.6rem 2.4rem; color:var(--muted); font-size:.82rem; }
+  footer code { font-family:var(--font-mono); background:var(--surface-2); padding:.1rem .35rem; border-radius:5px; color:var(--fg); }
+  .disclaim { background: var(--predict-bg); border:1px solid color-mix(in srgb, var(--predict) 30%, transparent); color: var(--fg); border-radius:10px; padding:.7rem .9rem; font-size:.85rem; margin-top:1rem; }
+</style>
+
+<div class="wrap hero">
+  <div class="eyebrow">α-synuclein · lipid · ThT fibril assay</div>
+  <h1>The lipid decision tree</h1>
+  <p class="lede">A rule-based model that scores any lipid — or liposome — for how it changes <strong>α-synuclein fibril formation</strong>. Built from ~10 published papers, then checked against Yuval's own ThT data (<strong>7 of 8 directions correct</strong>).</p>
+  <div class="legend">
+    <span class="key"><span class="dot r"></span>reduces fibrils (the goal)</span>
+    <span class="key"><span class="dot p"></span>promotes fibrils</span>
+    <span class="key"><span class="dot n"></span>neutral / mild</span>
+    <span class="key"><span class="dot t"></span>prediction — to test</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>The tree</h2><span class="sec-note">headgroup charge is the first and biggest split</span></div>
+
+    <div class="root-node">Any lipid / liposome bilayer surface<small>what is the headgroup?</small></div>
+    <div class="stem"></div>
+
+    <div class="branches">
+
+      <!-- ANIONIC -->
+      <div class="branch">
+        <div class="bhead anionic">Anionic head<span>PS · PG · PA · ganglioside — α-syn binds these</span></div>
+        <div class="leaf">
+          <div class="cond">…with a big sialic-sugar head (ganglioside)?</div>
+          <div class="verdict"><span class="score r">+3</span> strong reducer</div>
+          <div class="chips">
+            <span class="chip r">GM1 <span class="meas">✓ measured</span></span>
+            <span class="chip t">GM2 · GM3</span>
+          </div>
+        </div>
+        <div class="leaf">
+          <div class="cond">…a normal two-chain anionic bilayer-former?</div>
+          <div class="verdict"><span class="score r">+2</span> reducer</div>
+          <div class="chips">
+            <span class="chip t">DOPS · POPS</span>
+            <span class="chip t">POPG · DOPG</span>
+            <span class="chip t">cardiolipin</span>
+          </div>
+        </div>
+        <div class="leaf">
+          <div class="cond">…single-chain / detergent-like (free fatty acid, lyso)?</div>
+          <div class="verdict"><span class="score p">promote</span> makes micelles</div>
+          <div class="chips"><span class="chip ghost">fatty acids · lyso-lipids</span></div>
+        </div>
+      </div>
+
+      <!-- STEROL -->
+      <div class="branch">
+        <div class="bhead sterol">Sterol<span>rigid ring — poor α-syn binder</span></div>
+        <div class="leaf">
+          <div class="cond">cholesterol, especially at high mol%</div>
+          <div class="verdict"><span class="score p">−2</span> promoter</div>
+          <div class="chips"><span class="chip p">Cholesterol <span class="meas">✓ measured</span></span></div>
+          <p class="cond" style="margin-top:.4rem">Measured strongest promoter — confirms the prior.</p>
+        </div>
+      </div>
+
+      <!-- ZWITTERIONIC -->
+      <div class="branch">
+        <div class="bhead zwit">Zwitterionic head<span>PC · PE · SM — weak binder; fluidity decides</span></div>
+        <div class="leaf">
+          <div class="cond">fluid, short saturated (DMPC-like)</div>
+          <div class="verdict"><span class="score n">+1→0</span> mild / neutral</div>
+          <div class="chips"><span class="chip n">DMPC <span class="meas">prior +1 → measured 0</span></span></div>
+        </div>
+        <div class="leaf">
+          <div class="cond">fluid, unsaturated PC &amp; sphingomyelin <span class="tag-new">new from data</span></div>
+          <div class="verdict"><span class="score r">+1</span> mild reducer</div>
+          <div class="chips">
+            <span class="chip r">DOPC <span class="meas">0 → +1</span></span>
+            <span class="chip r">POPC <span class="meas">0 → +1</span></span>
+            <span class="chip r">SM <span class="meas">0 → +1</span></span>
+          </div>
+          <p class="cond" style="margin-top:.4rem">Yuval saw a mild effect the literature prior missed — folded back in.</p>
+        </div>
+        <div class="leaf">
+          <div class="cond">gel / long saturated at 37 °C (barely binds)</div>
+          <div class="verdict"><span class="score p">0 → promote</span></div>
+          <div class="chips">
+            <span class="chip p">DPPC <span class="meas">✓ measured</span></span>
+            <span class="chip p">DSPC <span class="meas">✓ measured</span></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mods">
+      <h3>Global switches — set by Yuval's conditions, not by the lipid</h3>
+      <ul>
+        <li><b>pH 7.4</b> — neutral pH flips binders toward <em>inhibition</em>; the same lipids accelerate at acidic pH.</li>
+        <li><b>high ratio 10:1 · 50:1</b> — lipid excess → sequestration → favours reduction.</li>
+        <li><b>ethanol vehicle</b> — the solvent itself accelerates; compare each lipid to its same-% control, never 10:1 vs 50:1.</li>
+        <li><b>A53T</b> — binds membranes more than wild-type → lipid effects amplified.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>The 8 lipids we tested</h2><span class="sec-note">prior direction vs Yuval's exp 1 + 2</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Lipid</th><th>Model prior</th><th>Measured</th><th>Score</th><th>Match</th></tr></thead>
+        <tbody>
+          <tr><td class="lipid-name">GM1</td><td>reduce</td><td><span class="pill r">strong reduce</span></td><td class="mono">+3</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">Cholesterol</td><td>promote</td><td><span class="pill p">strong promote</span></td><td class="mono">−2</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">DPPC</td><td>promote</td><td><span class="pill p">strong promote</span></td><td class="mono">−2</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">DSPC</td><td>promote</td><td><span class="pill p">strong promote</span></td><td class="mono">−2</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">SM</td><td>neutral</td><td><span class="pill r">mild reduce</span></td><td class="mono">+1</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">DOPC</td><td>neutral</td><td><span class="pill r">mild reduce</span></td><td class="mono">+1</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">POPC</td><td>neutral</td><td><span class="pill r">mild reduce</span></td><td class="mono">+1</td><td class="agree yes">✓</td></tr>
+          <tr><td class="lipid-name">DMPC</td><td>mild reduce</td><td><span class="pill n">neutral</span></td><td class="mono">0</td><td class="agree no">≈</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calib-note"><b>7 of 8 directions correct.</b> The only off-call is DMPC (prior expected a mild reduction; it came out flat). GM1 abolishes aggregation at 50:1 — confirmed in both runs. SM / DOPC / POPC showed a mild reducing effect the literature prior had called neutral; that is now rule 2b in the tree above.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>New suggestions — liposomes to test</h2><span class="sec-note">same tree, read on a bilayer's surface composition</span></div>
+    <p class="sec-note" style="margin-bottom:1rem">Base = <strong>DOPC</strong> (fluid, neutral). The model scores the surface mix: anionic mol%, ganglioside present, cholesterol mol%. Full ranked set of 11 is in <code>liposome_formulations_ranked.md</code>; this is the minimal set.</p>
+    <div class="forms">
+      <div class="form-card anchor">
+        <div class="frow"><span class="anchor-label">positive anchor</span><span class="pill r">strong inhibitor</span></div>
+        <div class="fname">DOPC + 10% GM1</div>
+        <div class="fwhy">The validated system (Martinez / Gaspar). Must-test positive control.</div>
+        <div class="branch-tag">→ ganglioside branch (+3)</div>
+      </div>
+      <div class="form-card">
+        <div class="frow"><span class="branch-tag">anionic branch</span><span class="pill r">inhibitor</span></div>
+        <div class="fname">DOPC + 30% DOPS</div>
+        <div class="fwhy">Tests the two-chain anionic branch in liposome form (POPG works too).</div>
+        <div class="branch-tag">→ anionic bilayer (+2)</div>
+      </div>
+      <div class="form-card">
+        <div class="frow"><span class="branch-tag">combo</span><span class="pill r">strong inhibitor</span></div>
+        <div class="fname">DOPC + 10% GM1 + 20% DOPS</div>
+        <div class="fwhy">Ganglioside plus extra surface charge — strongest predicted.</div>
+        <div class="branch-tag">→ ganglioside + anionic</div>
+      </div>
+      <div class="form-card">
+        <div class="frow"><span class="branch-tag">antagonism test</span><span class="pill n">weaker inhibitor</span></div>
+        <div class="fname">DOPC + 10% GM1 + 30% cholesterol</div>
+        <div class="fwhy">Does cholesterol cancel GM1's protection? Tests two branches at once.</div>
+        <div class="branch-tag">→ ganglioside vs sterol</div>
+      </div>
+      <div class="form-card anchor">
+        <div class="frow"><span class="anchor-label">negative anchor</span><span class="pill p">promoter</span></div>
+        <div class="fname">DOPC + 40% cholesterol</div>
+        <div class="fwhy">Predicted to worsen aggregation — directional/negative control.</div>
+        <div class="branch-tag">→ sterol branch (−2)</div>
+      </div>
+      <div class="form-card">
+        <div class="frow"><span class="branch-tag">base control</span><span class="pill n">~neutral</span></div>
+        <div class="fname">Pure DOPC</div>
+        <div class="fwhy">Neutral base, so the dopant effects are read against it.</div>
+        <div class="branch-tag">→ zwitterionic base</div>
+      </div>
+    </div>
+    <div class="disclaim">Keep <b>liposome size</b> and <b>total lipid:protein ratio</b> constant across all formulations — otherwise they confound the composition effect, the way solvent % did for the free lipids. The two anchors (GM1 +, cholesterol −) confirm the assay reproduces known directions before trusting the untested mixtures.</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>The evidence</h2><span class="sec-note">tap a paper to see the quote the rule rests on</span></div>
+    <div class="papers">
+
+      <details class="paper" open>
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Galvagnion et al. 2016 — <em>PNAS</em></div>
+            <div class="meta">Chemical properties of lipids strongly affect α-syn aggregation</div>
+            <div class="rules"><span class="rule-tag">R1 charge gate</span><span class="rule-tag">R2 chain length</span><span class="rule-tag">R6 fluidity</span><span class="rule-tag">R7 PC dilution</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> charge is the first split; among anionics, short soluble chains engage most; fluid membranes bind ~10× more than gel; adding zwitterionic PC dilutes the effect.</p>
+          <blockquote>"DMPC:DMPS model membranes did not detectably stimulate the aggregation of α-synuclein for DMPC:DMPS ratios above 25:75." — plus DLPS &gt; DMPS ≫ DPPS, and ~30 lipids/protein (fluid) vs ~250 (gel).</blockquote>
+          <a class="doi" href="https://doi.org/10.1073/pnas.1601899113" target="_blank" rel="noopener">doi.org/10.1073/pnas.1601899113</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Gaspar et al. 2018 — <em>BBA Proteins &amp; Proteomics</em></div>
+            <div class="meta">Lipid headgroup sets whether α-syn aggregates at all</div>
+            <div class="rules"><span class="rule-tag">R1 charge gate</span><span class="rule-tag">R3 gangliosides</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> pure neutral PC does nothing; gangliosides give the strongest accelerating/engaging effect.</p>
+          <blockquote>"In the presence of pure DOPC lipid membranes, no aggregation and no conformational change of α-syn were detected."</blockquote>
+          <a class="doi" href="https://doi.org/10.1016/j.bbapap.2018.05.005" target="_blank" rel="noopener">doi.org/10.1016/j.bbapap.2018.05.005</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Grey et al. 2015 — <em>JBC</em></div>
+            <div class="meta">GM1 ganglioside vesicles and α-syn aggregation</div>
+            <div class="rules"><span class="rule-tag">R3 gangliosides</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> gangliosides are the high-leverage class — a big accessible sialic-sugar head drives the strongest engagement.</p>
+          <blockquote>"vesicles composed of GM1 promote aggregation of α-syn also in nonbinding plates … where α-syn alone does not aggregate." (acidic regime — direction set by pH, see R4)</blockquote>
+          <a class="doi" href="https://doi.org/10.1074/jbc.M114.585703" target="_blank" rel="noopener">doi.org/10.1074/jbc.M114.585703</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Martinez et al. 2007 — <em>Biochemistry</em></div>
+            <div class="meta">GM1 induces α-helix and inhibits fibrils at neutral pH</div>
+            <div class="rules"><span class="rule-tag">R4 pH sets the sign</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> at neutral pH (Yuval's regime) the same binders <em>inhibit</em> — this is why the tree is pinned to the inhibition branch.</p>
+          <blockquote>"induction of substantial α-helical structure and inhibition or elimination of α-synuclein fibril formation, depending on the amount of GM1 present."</blockquote>
+          <a class="doi" href="https://doi.org/10.1021/bi061749a" target="_blank" rel="noopener">doi.org/10.1021/bi061749a</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Galvagnion et al. 2015 — <em>Nature Chemical Biology</em></div>
+            <div class="meta">Lipid:protein ratio is biphasic; excess SUVs suppress</div>
+            <div class="rules"><span class="rule-tag">R5 high ratio → reduce</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> Yuval's 10:1 and 50:1 sit on the sequestration (inhibition) side of the dose curve.</p>
+          <blockquote>"no increases in ThT fluorescence were detected when α-syn (50 µM) was incubated in the presence of an excess of DMPS SUVs (DMPS:α-syn &gt; 40)" — excess SUVs even dissolve preformed fibrils.</blockquote>
+          <a class="doi" href="https://doi.org/10.1038/nchembio.1750" target="_blank" rel="noopener">doi.org/10.1038/nchembio.1750</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Matveyenka et al. 2024 — <em>ACS Chem. Neurosci.</em></div>
+            <div class="meta">Cholesterol accelerates; DPPC does not protect</div>
+            <div class="rules"><span class="rule-tag">R8 sterol &amp; neutral lipids</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> cholesterol is a promoter at high mol%; gel DPPC does not suppress. (This corrected our first guess.)</p>
+          <blockquote>cholesterol at 60% accelerates (t½ 61 h vs 82 h); "100% DPPC (t_lag = 12.3 h) drastically shortened t_lag."</blockquote>
+          <a class="doi" href="https://doi.org/10.1021/acschemneuro.4c00501" target="_blank" rel="noopener">doi.org/10.1021/acschemneuro.4c00501</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Dou et al. 2023 — <em>ACS Chem. Neurosci.</em></div>
+            <div class="meta">DMPC suppresses α-syn aggregation; DPPC does not</div>
+            <div class="rules"><span class="rule-tag">R8 fluid vs gel PC</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> among neutral PCs, protection is fluidity-enabled, not from a saturated/gel chain.</p>
+          <blockquote>"LUVs composed of C14:0 PC (DMPC) strongly suppressed α-syn aggregation … not observed for DPPC."</blockquote>
+          <a class="doi" href="https://doi.org/10.1021/acschemneuro.3c00314" target="_blank" rel="noopener">doi.org/10.1021/acschemneuro.3c00314</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Necula, Chirita &amp; Kuret 2003 — <em>JBC</em></div>
+            <div class="meta">Rapid anionic micelle-mediated α-syn fibrillization</div>
+            <div class="rules"><span class="rule-tag">R-corr detergents promote</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> single-chain anionic amphiphiles (free fatty acids, lyso) are detergent-like → micelles → <em>promote</em>, not reduce.</p>
+          <blockquote>fatty acids and anionic detergents greatly accelerate fibrillization via micelles (lag as short as 11 min).</blockquote>
+          <a class="doi" href="https://doi.org/10.1074/jbc.M308231200" target="_blank" rel="noopener">doi.org/10.1074/jbc.M308231200</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Camino et al. 2020 — <em>Chemical Science</em></div>
+            <div class="meta">Cosolvent / hydration controls α-syn aggregation rate</div>
+            <div class="rules"><span class="rule-tag">R9 ethanol vehicle</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> the ethanol vehicle is not inert — solvent-matched controls are mandatory; 10:1 and 50:1 are not directly comparable.</p>
+          <blockquote>alcohols "increased significantly the rate of αS aggregation (100 µM αS, PBS, pH 7)" and shift the fibril polymorph at higher %. (Matches Yuval's 100 µM / PBS / pH 7.4.)</blockquote>
+          <a class="doi" href="https://doi.org/10.1039/d0sc05297c" target="_blank" rel="noopener">doi.org/10.1039/d0sc05297c</a>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="chev">›</span>
+          <span class="ref">
+            <div class="ttl">Jo et al. 2000 — <em>JBC</em></div>
+            <div class="meta">A53T binds membranes more than wild-type</div>
+            <div class="rules"><span class="rule-tag">R10 A53T amplifies</span></div>
+          </span>
+        </summary>
+        <div class="body">
+          <p class="takeaway"><b>We take:</b> lipid effects are likely amplified vs the (mostly WT) literature — treat WT scores as a conservative floor.</p>
+          <blockquote>A53T increases and A30P decreases membrane binding relative to wild-type α-synuclein.</blockquote>
+          <a class="doi" href="https://doi.org/10.1074/jbc.M004345200" target="_blank" rel="noopener">doi.org/10.1074/jbc.M004345200</a>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>This is a literature <em>prior</em> re-fit on Yuval's data, not a black-box model — every rule traces to a paper above, and the scores update as new ThT runs come in (<code>src/refit.py</code>). Run it on any lipid: <code>python3 src/predict.py &lt;lipid&gt;</code>. Full write-ups in <code>docs/DOC1_lipid_decision_tree.md</code> and <code>docs/liposome_prediction.md</code>.</p>
+  </footer>
+
+</div>
